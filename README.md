@@ -7,7 +7,7 @@
 A long-only cbBTC/USDC trend rider for the agent-fun/bars-replay/v1 protocol.
 
 - Buys with 100% of cash on the first tradable batch.
-- While holding, tracks the highest close since entry and sells everything once the close is 165 bps or more below it (trailing stop).
+- While holding, tracks the highest close since entry and sells everything once the close is 100 bps or more below it (trailing stop).
 - While flat, buys back with 100% when the close breaks above the highest of the previous 60 closes.
 - All math is bigint; orders use `max_slippage_bps: 100`. No clock, network, file I/O or randomness, so runs are deterministic.
 
@@ -27,7 +27,9 @@ batch's `fills`, so the bot never treats an order it sent as done:
 - Orders carry the bot's own client ids (`tr-b1`, `tr-s2`, ...) instead of the SDK's default `o<n>`.
   This changes no fill or PnL, only the action log.
 
-Dev window (local grade): net PnL +1.424279 USDC, 4 trades, 0 rejected, two runs byte-identical.
+Dev window (local grade): net PnL +9.105219 USDC (+7.495014 at 2x fees), 4 trades, 0 rejected, two runs byte-identical.
+
+Why 100 bps: on the dev window every trailing width from 85 to 145 bps with a 50-90 bar breakout is profitable, while 70 bps whipsaws (-17 to -29 USDC). All widths from 100 to 165 bps trade identically for the first 22 hours and differ only in the final exit, so the dev window does not prove 100 bps stronger; it is chosen to dodge dips faster than buy-and-hold style bots, accepting more whipsaw risk on a choppy day.
 
 ## Run it
 

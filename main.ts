@@ -15,7 +15,7 @@
 
 import { BPS, runBars, type Batch, type BarsState, type OrderInput } from './vendor/makefun-bars.ts';
 
-const TRAIL_BPS = 165n;
+const TRAIL_BPS = 100n;
 const BREAKOUT_BARS = 60;
 const MAX_SLIPPAGE_BPS = 100;
 
