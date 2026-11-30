@@ -24,6 +24,8 @@ batch's `fills`, so the bot never treats an order it sent as done:
 - The account's reported position is authoritative: if it disagrees with the bot's flag, the bot
   follows the account.
 - A buy spends `min(cash, weight room)` and is skipped below the minimum notional.
+- Orders carry the bot's own client ids (`tr-b1`, `tr-s2`, ...) instead of the SDK's default `o<n>`.
+  This changes no fill or PnL, only the action log.
 
 Dev window (local grade): net PnL +1.424279 USDC, 4 trades, 0 rejected, two runs byte-identical.
 

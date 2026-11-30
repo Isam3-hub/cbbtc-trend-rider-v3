@@ -24,6 +24,8 @@ let inPosition = false;
 let peak = 0n;
 let pending: 'buy' | 'sell' | null = null;
 let entered = false; // the initial all-in buy has filled at least once
+let orderNo = 0; // own client ids (tr-b1, tr-s2, ...): never reused, never the SDK's default o<n>
+const nextId = (side: 'buy' | 'sell'): string => `tr-${side === 'buy' ? 'b' : 's'}${++orderNo}`;
 const history: bigint[] = []; // previous closes, newest last, at most BREAKOUT_BARS
 
 function applyFills(state: BarsState, batch: Batch): void {
@@ -73,7 +75,7 @@ await runBars({
         const qty = state.positions.get(symbol)?.qty ?? 0n;
         if (qty === 0n) return [];
         pending = 'sell';
-        return [{ side: 'sell', symbol, qty, max_slippage_bps: MAX_SLIPPAGE_BPS }];
+        return [{ side: 'sell', client_id: nextId('sell'), symbol, qty, max_slippage_bps: MAX_SLIPPAGE_BPS }];
       }
       return [];
     }
@@ -90,7 +92,7 @@ await runBars({
       const spend = state.cash < room ? state.cash : room;
       if (spend < minNotional) return [];
       pending = 'buy';
-      const order: OrderInput = { side: 'buy', symbol, notional_quote_units: spend, max_slippage_bps: MAX_SLIPPAGE_BPS };
+      const order: OrderInput = { side: 'buy', client_id: nextId('buy'), symbol,notional_quote_units: spend, max_slippage_bps: MAX_SLIPPAGE_BPS };
       return [order];
     }
     return [];
